@@ -1,6 +1,6 @@
 # Stage 5A.1a — Evidence Session primitives
 
-**Status:** Proposed implementation, local acceptance pending.
+**Status:** Developer-reported local acceptance passed; PR review/merge pending.
 
 This additive slice introduces immutable configuration and typed acquisition
 outcomes in `novxis.session`, plus fixed diagnostic descriptors. It does
@@ -48,5 +48,24 @@ python -m pytest -q
 Verify focused input-validation, value immutability, scope isolation at the
 configuration level, terminal reason/status mapping, and safe diagnostic
 descriptor tests. These do not prove runtime session isolation or replay
-determinism. The full suite must remain green; do not mark accepted until
-the local results are recorded. Next checkpoint: 5A.1b, clock and identity.
+determinism. The full suite must remain green. Next checkpoint: 5A.1b, clock and identity.
+
+### Local acceptance results
+
+Developer-reported on the M5 macOS development environment (December 7 local time):
+
+- Focused session suite: **91 passed in 0.03s**.
+- Initial full suite: 1,123 passed, 9 failed in 5.58s. All nine failures were optional branding raster tests failing to import CairoSVG because its native Cairo library could not be located; no raster assertions were reached.
+- After setting the integrated terminal's native library search path, CairoSVG 2.9.1 imported successfully. Failed-test rerun: **9 passed in 0.14s**.
+- Final full regression: **1,132 passed in 5.27s**, no failures or skips (previous baseline 1,041 plus 91 new tests).
+
+For a Homebrew Cairo installation on macOS, the developer used the following shell-local environment adjustment:
+
+```sh
+export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix cairo)/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+python -c "import cairosvg; print(cairosvg.__version__)"
+python -m pytest --lf -q
+python -m pytest -q
+```
+
+No code change was needed to resolve the environment failure. Optional native dependency handling and persistent developer environment documentation can be considered separately. Results are user-reported, not independently rerun by the assistant. No runtime session or replay acceptance is implied.
