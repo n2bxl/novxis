@@ -182,10 +182,7 @@ class EvidenceSession:
             if disposition is FrameDisposition.APPLIED:
                 self._bounds = candidate
                 self._accepted += 1
-            elif disposition in (FrameDisposition.REJECTED, FrameDisposition.UNSUPPORTED):
-                # StrEnum compares equal to strings; enforce typed outcomes.
-                if type(disposition) is not FrameDisposition:
-                    return self._state_failure()
+            elif disposition is FrameDisposition.REJECTED or disposition is FrameDisposition.UNSUPPORTED:
                 self._rejected += 1
                 self._record(
                     DiagnosticCode.MALFORMED_FRAME if disposition is FrameDisposition.REJECTED
