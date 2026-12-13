@@ -40,6 +40,37 @@ class SessionSnapshot:
     diagnostics: tuple[SessionDiagnostic, ...]
     view: ProcessorView
 
+    def __post_init__(self) -> None:
+        """Validate the public snapshot boundary, not only orchestrator output."""
+        for value, expected in (
+            (self.metadata, SessionMetadata), (self.outcome, AcquisitionOutcome),
+            (self.bounds, ReplayClock), (self.view, ProcessorView),
+        ):
+            if type(value) is not expected:
+                raise ValueError("snapshot components must be typed immutable values")
+        for value in (self.accepted_frames, self.rejected_frames):
+            if type(value) is not int or value < 0:
+                raise ValueError("snapshot frame counts must be nonnegative integers")
+        if self.source_lost_frames is not None and (
+            type(self.source_lost_frames) is not int or self.source_lost_frames < 0
+        ):
+            raise ValueError("snapshot loss must be a nonnegative integer or None")
+        if type(self.diagnostics) is not tuple or any(
+            type(item) is not SessionDiagnostic for item in self.diagnostics
+        ):
+            raise ValueError("snapshot diagnostics must be a tuple of descriptors")
+        last = self.bounds.last_timestamp
+        if (self.accepted_frames == 0) != (last is None):
+            raise ValueError("snapshot accepted count must agree with observation bounds")
+        if last is None:
+            if self.as_of is not None:
+                raise ValueError("empty snapshot cannot have an evaluation timestamp")
+        elif (
+            type(self.as_of) is not Decimal or not self.as_of.is_finite()
+            or self.as_of < last
+        ):
+            raise ValueError("snapshot evaluation must be finite and at or after the last accepted frame")
+
     @property
     def incomplete(self) -> bool:
         """Known omission or unknown source-loss status, not network coverage."""
