@@ -1,5 +1,10 @@
 """Source- and renderer-independent evidence session primitives."""
 
+from novxis.session.clock import ReplayClock, RuntimeClock, TimestampRegressionError
+from novxis.session.identity import (
+    RecordingFingerprint, ReplaySelection, create_replay_metadata,
+    derive_replay_scope, fingerprint_recording,
+)
 from novxis.session.diagnostics import (
     DiagnosticCode,
     DiagnosticSeverity,
@@ -18,6 +23,14 @@ from novxis.session.models import (
 
 __all__ = [
     "AcquisitionOutcome",
+    "ReplayClock",
+    "RuntimeClock",
+    "TimestampRegressionError",
+    "RecordingFingerprint",
+    "ReplaySelection",
+    "create_replay_metadata",
+    "derive_replay_scope",
+    "fingerprint_recording",
     "DiagnosticCode",
     "DiagnosticSeverity",
     "ObservationScope",
