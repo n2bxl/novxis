@@ -18,7 +18,14 @@ class DiagnosticSeverity(StrEnum):
 class DiagnosticCode(StrEnum):
     INVALID_OPERATION = "NVX-SES-001"
     SOURCE_OPEN_FAILED = "NVX-CAP-001"
+    SOURCE_READ_FAILED = "NVX-CAP-002"
+    SOURCE_REPORT_FAILED = "NVX-CAP-003"
+    SOURCE_CLOSE_FAILED = "NVX-CAP-004"
+    SOURCE_LOSS = "NVX-CAP-005"
+    INVALID_TIMESTAMP = "NVX-CLK-002"
+    PROJECTION_FAILED = "NVX-GRF-001"
     MALFORMED_FRAME = "NVX-DEC-001"
+    UNSUPPORTED_FRAME = "NVX-DEC-002"
     SCOPE_MISMATCH = "NVX-SCP-001"
     STATE_FAILURE = "NVX-STA-001"
     TIMESTAMP_REGRESSION = "NVX-CLK-001"
@@ -44,10 +51,45 @@ _SPECS = MappingProxyType({
         "The selected source could not be opened.",
         "Check source availability and read permissions.",
     ),
+    DiagnosticCode.SOURCE_READ_FAILED: _DiagnosticSpec(
+        "source", DiagnosticSeverity.ERROR, False,
+        "The selected source could not provide the next valid frame.",
+        "Inspect the recording and local source adapter.",
+    ),
+    DiagnosticCode.SOURCE_REPORT_FAILED: _DiagnosticSpec(
+        "source", DiagnosticSeverity.ERROR, False,
+        "The source could not report acquisition loss information.",
+        "Inspect source diagnostics; capture completeness is unknown.",
+    ),
+    DiagnosticCode.SOURCE_CLOSE_FAILED: _DiagnosticSpec(
+        "source", DiagnosticSeverity.ERROR, False,
+        "The source could not confirm resource release.",
+        "Retry session close and inspect local resource ownership.",
+    ),
+    DiagnosticCode.SOURCE_LOSS: _DiagnosticSpec(
+        "source", DiagnosticSeverity.WARNING, True,
+        "The source reported acquisition loss.",
+        "Review the source loss count and incomplete-result indicator.",
+    ),
+    DiagnosticCode.INVALID_TIMESTAMP: _DiagnosticSpec(
+        "clock", DiagnosticSeverity.ERROR, False,
+        "The frame timestamp is invalid for replay.",
+        "Review recording timestamp metadata and source conversion.",
+    ),
+    DiagnosticCode.PROJECTION_FAILED: _DiagnosticSpec(
+        "projection", DiagnosticSeverity.ERROR, False,
+        "An immutable evidence view could not be constructed.",
+        "Review projection diagnostics and retry the read-only query.",
+    ),
     DiagnosticCode.MALFORMED_FRAME: _DiagnosticSpec(
         "decoder", DiagnosticSeverity.WARNING, True,
         "A malformed frame was rejected without changing evidence state.",
         "Inspect the source locally if this warning recurs.",
+    ),
+    DiagnosticCode.UNSUPPORTED_FRAME: _DiagnosticSpec(
+        "decoder", DiagnosticSeverity.WARNING, True,
+        "An unsupported frame was rejected without changing evidence state.",
+        "Review supported protocol coverage if this observation is needed.",
     ),
     DiagnosticCode.SCOPE_MISMATCH: _DiagnosticSpec(
         "scope", DiagnosticSeverity.ERROR, False,
