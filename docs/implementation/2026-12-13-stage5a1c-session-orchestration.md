@@ -1,6 +1,6 @@
 # Stage 5A.1c — Synchronous Evidence Session orchestration
 
-**Status:** Proposed implementation; local acceptance pending.
+**Status:** Developer-reported local acceptance passed; review/merge pending.
 Base: 4f11d60, developer-reported post-merge 1,210 passing tests (5.33 s).
 Parent: [ADR 0004](../architecture/0004-evidence-session-contract.md).
 
@@ -86,3 +86,21 @@ Local M5 focused and complete regression acceptance required before squash
 merge into the architecture branch. No tests independently executed in the
 assistant environment. Stage 5A.1d will close out the headless synthetic
 contract before shared protocol-processing integration.
+
+### Local acceptance results — 2026-12-13
+
+Developer-reported on the M5 macOS development environment (Python 3.14.6,
+pytest 9.1.1), Stage 5A.1c feature checkout (implementation head at
+review: 96594bb):
+
+- Focused orchestration: **48 passed in 0.05s**.
+- Complete session suite: **224 passed in 0.06s**.
+- Full regression: **1,265 passed in 5.35s**, no reported failures or
+  skips (1,210 baseline plus 48 orchestration and seven additional
+  parametrized diagnostic cases).
+
+These results are user-reported, not independently executed by the assistant.
+This documentation update changes no executable code or tests.
+Squash merge into the desktop architecture branch, not main, after review;
+repeat the full regression on the merged branch before 5A.1d.
+Synthetic acceptance does not establish real capture/replay or graph parity.
