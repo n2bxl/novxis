@@ -25,6 +25,7 @@ class DiagnosticCode(StrEnum):
     INVALID_TIMESTAMP = "NVX-CLK-002"
     PROJECTION_FAILED = "NVX-GRF-001"
     MALFORMED_FRAME = "NVX-DEC-001"
+    UNSUPPORTED_FRAME = "NVX-DEC-002"
     SCOPE_MISMATCH = "NVX-SCP-001"
     STATE_FAILURE = "NVX-STA-001"
     TIMESTAMP_REGRESSION = "NVX-CLK-001"
@@ -84,6 +85,11 @@ _SPECS = MappingProxyType({
         "decoder", DiagnosticSeverity.WARNING, True,
         "A malformed frame was rejected without changing evidence state.",
         "Inspect the source locally if this warning recurs.",
+    ),
+    DiagnosticCode.UNSUPPORTED_FRAME: _DiagnosticSpec(
+        "decoder", DiagnosticSeverity.WARNING, True,
+        "An unsupported frame was rejected without changing evidence state.",
+        "Review supported protocol coverage if this observation is needed.",
     ),
     DiagnosticCode.SCOPE_MISMATCH: _DiagnosticSpec(
         "scope", DiagnosticSeverity.ERROR, False,

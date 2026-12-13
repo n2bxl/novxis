@@ -217,6 +217,18 @@ def test_clean_rejection_preserves_accepted_bounds_and_continues():
     assert len(snap.diagnostics) == 1
 
 
+def test_unsupported_frame_is_not_reported_as_malformed():
+    processor = Processor()
+    apply = processor.apply
+    processor.apply = lambda f: FrameDisposition.UNSUPPORTED if f.timestamp == D(2) else apply(f)
+    session, _, _ = setup([frame(1), frame(2), frame(3)], processor=processor)
+    session.start()
+    snap = session.snapshot()
+    assert snap.accepted_frames == 2 and snap.rejected_frames == 1
+    assert snap.incomplete
+    assert codes(snap) == {DiagnosticCode.UNSUPPORTED_FRAME}
+
+
 def test_all_rejected_frames_do_not_fabricate_accepted_bounds():
     processor = Processor()
     processor.reject = {D(1)}
@@ -299,6 +311,7 @@ def test_uncertain_processor_mutation_blocks_snapshots(mode):
     assert session.start().reason is StopReason.STATE_ERROR
     assert processor.applied == [D(1), D(2)]
     assert source.events[-1] == "close"
+    assert DiagnosticCode.STATE_FAILURE in {d.code for d in session.diagnostics}
     with pytest.raises(SessionOperationError):
         session.snapshot()
 

@@ -114,6 +114,11 @@ class EvidenceSession:
     def outcome(self) -> AcquisitionOutcome | None:
         return self._outcome
 
+    @property
+    def diagnostics(self) -> tuple[SessionDiagnostic, ...]:
+        """Safe acquisition diagnostics, even when no snapshot is available."""
+        return tuple(self._diagnostics.values())
+
     def _record(self, code: DiagnosticCode) -> None:
         self._diagnostics.setdefault(code, SessionDiagnostic(code))
 
@@ -177,9 +182,15 @@ class EvidenceSession:
             if disposition is FrameDisposition.APPLIED:
                 self._bounds = candidate
                 self._accepted += 1
-            elif disposition is FrameDisposition.REJECTED:
+            elif disposition in (FrameDisposition.REJECTED, FrameDisposition.UNSUPPORTED):
+                # StrEnum compares equal to strings; enforce typed outcomes.
+                if type(disposition) is not FrameDisposition:
+                    return self._state_failure()
                 self._rejected += 1
-                self._record(DiagnosticCode.MALFORMED_FRAME)
+                self._record(
+                    DiagnosticCode.MALFORMED_FRAME if disposition is FrameDisposition.REJECTED
+                    else DiagnosticCode.UNSUPPORTED_FRAME
+                )
             else:
                 return self._state_failure()
             # Cleanly rejected frames still participate in strict source order.
@@ -278,7 +289,7 @@ class EvidenceSession:
                     raise ValueError("invalid processor view")
             except Exception:
                 raise SessionOperationError(DiagnosticCode.PROJECTION_FAILED) from None
-            diagnostics = tuple(self._diagnostics.values())
+            diagnostics = self.diagnostics
             if view.omitted_records:
                 diagnostics += (SessionDiagnostic(DiagnosticCode.RETENTION_OMISSION),)
             return SessionSnapshot(

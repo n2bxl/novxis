@@ -11,7 +11,7 @@ factories receive immutable SessionMetadata and must construct fresh,
 independent adapters without external host-context queries. A factory that
 raises before returning a source must release its own partial resources.
 Source open/read receive a cooperative cancellation token; read returns a
-CapturedFrame or None for EOF. Source report supplies known loss or None.
+CapturedFrame or None for EOF or cooperative cancellation. Source report supplies known loss or None.
 The source is closed after every attempted acquisition, including a partially
 failed open. The source adapter must make close safe to retry.
 
@@ -28,8 +28,9 @@ of resource release on adapter failure. An original failure reason is
 preserved if report or cleanup also fails, with additional diagnostic codes.
 No new start after terminal/closed.
 
-Processor owns mutable protocol state and returns APPLIED or a clean REJECTED
-(no mutation). Validate interface label and strict timestamp order before
+Processor owns mutable protocol state and returns APPLIED, clean REJECTED
+(malformed frame) or clean UNSUPPORTED (unsupported frame); the latter two
+must leave evidence unchanged. Validate interface label and strict timestamp order before
 apply. Commit accepted bounds only after APPLIED; a separate ordering bound
 includes clean rejections so a later older frame cannot slip through.
 A cancellation request during apply takes effect at the next boundary.
@@ -43,7 +44,8 @@ consistent partial evidence; uncertain processor mutation blocks snapshots.
 Process-control exceptions propagate after cleanup attempts; no guarantee
 of recovery from process termination or OOM. Report/close failure can turn
 normal completion/stop into source failure. Diagnostic descriptors are
-deduplicated by code; clean rejection count is separate.
+deduplicated by code; clean rejection count is separate. Acquisition
+diagnostics remain accessible even if the evidence view is unsafe.
 
 Snapshot queries are allowed only after acquisition terminates and before
 Closed, and only when state is known consistent. Projection is delegated

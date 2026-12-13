@@ -26,6 +26,7 @@ class CancellationToken:
 class FrameDisposition(StrEnum):
     APPLIED = "applied"
     REJECTED = "rejected"
+    UNSUPPORTED = "unsupported"
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +67,8 @@ class ProcessorView:
 class EvidenceSource(Protocol):
     """One owned source, already configured for the declared replay selection.
 
-    open/read may cooperate with the token. read returns None only at EOF.
+    open/read may cooperate with the token. read returns None at EOF or
+    in response to a requested cancellation (checked before EOF).
     close must be safe after a partially failed open and safe to retry after
     failure. report is called after acquisition and before close, if opened.
     """
@@ -81,7 +83,8 @@ class EvidenceProcessor(Protocol):
     """One independent scoped store per session; no shared mutable state.
 
     APPLIED means a consistent mutation boundary; REJECTED means a clean
-    malformed/unsupported frame rejection with no state mutation. An exception
+    malformed-frame rejection, UNSUPPORTED a clean unsupported-frame rejection.
+    Both require no state mutation. An exception
     or invalid disposition is treated conservatively as an uncertain mutation.
     read_view is a read-only query, never TTL pruning or destructive evaluation.
     """
