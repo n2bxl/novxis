@@ -1,6 +1,6 @@
 # Stage 5A.1b — Replay clock and semantic identity
 
-**Status:** Proposed implementation; developer acceptance pending.
+**Status:** Developer-reported local acceptance passed; review/merge pending.
 Parent contract: [ADR 0004](../architecture/0004-evidence-session-contract.md).
 Base: merged Stage 5A.1a (58c78f8), reported 1,132 passing tests.
 
@@ -82,3 +82,23 @@ dependency or protocol/CLI/UI change. No real replay or graph parity claim.
 The bounded ordering adapter, source selection/verification, lifecycle,
 processor, snapshot orchestration and failure accounting remain deferred.
 Local M5 execution and full regression acceptance are required before merge.
+
+### Local acceptance results — 2026-12-13
+
+Developer-reported on the M5 macOS environment (Python 3.14.6,
+pytest 9.1.1), on the Stage 5A.1b implementation checkout
+(remote implementation head at review: 4430f08), after setting the
+documented Cairo library search path:
+
+- Focused clock and identity suite: **78 passed in 0.05s** (38 clock,
+  40 identity).
+- Complete session suite: **169 passed in 0.06s**.
+- Full regression suite: **1,210 passed in 5.34s**, no reported failures
+  or skips (1,132 baseline plus 78 new cases).
+
+These are developer-reported results, not independently executed by the
+assistant. This documentation update changes no executable code or tests.
+Squash merge into the desktop architecture branch, not main, after review.
+Repeat the full regression on the merged branch before starting 5A.1c.
+Actual replay-source verification, lifecycle and protocol/graph parity
+remain separate acceptance gates.
